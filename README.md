@@ -108,7 +108,7 @@ MPFNet-Weed-Identification/
 ## Installation
 
 ```bash
-git clone https://github.com/<your-name>/MPFNet-Weed-Identification.git
+git clone https://github.com/darkseid-arch/Crop-leaf-dataset.git
 cd MPFNet-Weed-Identification
 pip install -r requirements.txt
 ```
