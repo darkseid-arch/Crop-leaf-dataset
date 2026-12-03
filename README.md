@@ -176,9 +176,6 @@ python models/mpf_net.py
 
 Running `python models/mpf_net.py` prints the output shape, parameter count, and MACs (requires `thop`).
 
-This reproduction follows Table 1 of the paper and has about **1.34 M** parameters (`num_classes=6`), far below the compared models (SqueezeNet, MobileNet, ShuffleNet, Xception), satisfying lightweight and embedded deployment needs.
-
-> Note: the paper body reports about 17.85 M parameters, which differs from this layer-by-layer implementation of Table 1 (the original does not give per-layer channel details, and the comparison table may use a different counting convention). This repository follows the Table 1 architecture; the actual parameter count is what `python models/mpf_net.py` prints. To fully match the paper's parameter count, widen/deepen the PL-Module channels as needed.
 
 ## Citation
 
