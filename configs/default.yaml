@@ -1,0 +1,33 @@
+# MPF-Net default training configuration
+# Hyperparameters follow the paper: lr=0.001, momentum=0.9,
+# weight_decay=0.005, batch_size=16
+
+seed: 42
+
+data:
+  data_root: ./data/weeds
+  # train_dir: /path/to/train   # optional, explicit override
+  # val_dir: /path/to/val       # optional, explicit override
+  split: true                   # data_root contains train/ and val/
+  img_size: 227
+  val_ratio: 0.2
+
+model:
+  act: relu                     # relu / relu6 / silu
+
+train:
+  epochs: 3000                  # as in the paper
+  batch_size: 16
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.005
+  num_workers: 4
+  device: auto                  # auto / cpu / cuda
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+
+  # Optional warmup + cosine annealing schedule (off by default to keep
+  # the fixed learning rate used in the paper)
+  use_scheduler: false
+  warmup_epochs: 5
+  min_lr: 0.000001
