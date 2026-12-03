@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# 训练产物
+checkpoints/*.pth
+checkpoints/*.pth.tar
+logs/
+results/
+runs/
+data/weeds/
+
+# IDE / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
