@@ -6,12 +6,12 @@ __pycache__/
 build/
 dist/
 
-# 虚拟环境
+# Virtual environments
 venv/
 env/
 .venv/
 
-# 训练产物
+# Training artifacts
 checkpoints/*.pth
 checkpoints/*.pth.tar
 logs/
@@ -19,9 +19,10 @@ results/
 runs/
 data/weeds/
 
-# IDE / 系统
+# Editors and operating systems
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 *.swp
+outputs/

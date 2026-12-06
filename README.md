@@ -4,11 +4,25 @@ Official PyTorch implementation of **MPF-Net** for weed image classification.
 
 > Zhen Wang, Jianxin Guo and Shanwen Zhang. **Lightweight Convolution Neural Network Based on Multi-Scale Parallel Fusion for Weed Identification**. International Journal of Pattern Recognition and Artificial Intelligence, 36(7), 2250028, 2022.
 
-[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+[Overview](#overview) | [Demo](#interactive-demo) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
 ## Overview
 
 MPF-Net combines parallel multi-scale depthwise separable convolutions and residual fusion for lightweight weed identification.
+
+### Interactive demo
+
+Run a synthetic demonstration without datasets or pretrained weights:
+
+```bash
+python demo.py
+```
+
+Open `outputs/demo/index.html` for interactive controls. See [DEMO.md](DEMO.md) for installation, configuration and output details. A ready-made [offline report](demo.html) can be downloaded and opened locally.
+
+![MPF-Net synthetic demo preview](demo_preview.png)
+
+This example runs the repository model with synthetic demo settings; it does not report real-data accuracy or robustness.
 
 ## Method
 
