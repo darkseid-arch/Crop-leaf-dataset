@@ -1,0 +1,21 @@
+seed: 42
+data:
+  data_root: ./data/weeds
+  split: true
+  img_size: 227
+  val_ratio: 0.2
+model:
+  act: relu
+train:
+  epochs: 3000
+  batch_size: 2
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.005
+  num_workers: 0
+  device: auto
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  use_scheduler: false
+  warmup_epochs: 5
+  min_lr: 1.0e-06

@@ -1,0 +1,26 @@
+{
+  "commands": {
+    "train": [
+      "train.py",
+      "--config",
+      "{root}/gpu_config.yaml"
+    ],
+    "validate": [
+      "evaluate.py",
+      "--config",
+      "{root}/gpu_config.yaml",
+      "--batch_size",
+      "2"
+    ],
+    "predict": [
+      "predict.py"
+    ]
+  },
+  "batch": 2,
+  "size": 227,
+  "repository": "Crop-leaf-dataset",
+  "status": "Static review only; GPU/model execution was not performed for this update.",
+  "default_device": "cuda:0",
+  "precision_default": "fp32",
+  "full_model": true
+}

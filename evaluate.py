@@ -11,16 +11,18 @@ import os
 
 import numpy as np
 import torch
+from gpu_runtime import Precision, floats, require_device
 
 from models import MPFNet
 from data.dataset import build_dataloaders
+from utils.common import load_config
 from utils.metrics import ConfusionMatrix, compute_metrics_from_confusion, per_class_accuracy
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Evaluate trained MPF-Net")
     parser.add_argument("--checkpoint", type=str, default="checkpoints/best.pth")
-    parser.add_argument("--data_root", type=str, default="./data/weeds")
+    parser.add_argument("--data_root", type=str, default=None)
     parser.add_argument("--train_dir", type=str, default=None)
     parser.add_argument("--val_dir", type=str, default=None)
     parser.add_argument("--config", type=str, default="configs/default.yaml")
@@ -31,7 +33,11 @@ def parse_args():
 
 def main():
     args = parse_args()
-    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    device = require_device(args.device or "auto")
+    config = load_config(args.config)
+    ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    data_config = ckpt.get("config", config).get("data", {})
+    model_config = ckpt.get("model_config", config.get("model", {}))
 
     names_path = os.path.join(os.path.dirname(args.checkpoint), "classes.txt")
     class_names = []
@@ -40,18 +46,19 @@ def main():
             class_names = [line.strip() for line in f if line.strip()]
 
     train_loader, val_loader, discovered = build_dataloaders(
-        data_root=args.data_root,
+        data_root=args.data_root or data_config.get("data_root", "./data/weeds"),
+        img_size=ckpt.get("img_size", data_config.get("img_size", 227)),
+        num_workers=0,
         batch_size=args.batch_size,
         split=True,
         train_dir=args.train_dir,
         val_dir=args.val_dir,
     )
-    if not class_names:
-        class_names = discovered
+    class_names = ckpt.get("classes", class_names or discovered)
+    if class_names != discovered:raise ValueError("Checkpoint and dataset class order differ")
     num_classes = len(class_names)
 
-    model = MPFNet(num_classes=num_classes).to(device)
-    ckpt = torch.load(args.checkpoint, map_location=device)
+    model = MPFNet(num_classes=num_classes, act=model_config.get("act", "relu")).to(device)
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
 

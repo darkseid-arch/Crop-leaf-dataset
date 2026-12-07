@@ -62,6 +62,10 @@ Overall architecture (input `227x227x3`, from paper Table 1):
 
 > Note: the paper annotates the SR layer as `pad=0`, but to produce the reported output sizes (`28/14/7`, i.e. SAME padding), the depthwise convolution here uses `kernel=3, stride=2, padding=1`.
 
+## GPU training and validation
+
+See [GPU.md](GPU.md) for CUDA wheel installation, device diagnostics, dataset requirements, smaller-batch starting profiles, training/validation commands and memory troubleshooting. The shared entry points are `python gpu.py doctor`, `python gpu.py train ...` and `python gpu.py validate ...`. This GPU update was statically reviewed; no local model training or GPU execution was performed.
+
 ## Installation
 
 ```bash

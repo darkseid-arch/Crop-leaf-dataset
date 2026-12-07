@@ -11,6 +11,7 @@ import os
 
 import numpy as np
 import torch
+from gpu_runtime import require_device
 from PIL import Image
 
 from models import MPFNet
@@ -21,8 +22,9 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
 def load_model(checkpoint: str, class_names, device, img_size=227, act="relu"):
+    ckpt = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    act = ckpt.get("model_config", {}).get("act", act)
     model = MPFNet(num_classes=len(class_names), act=act).to(device)
-    ckpt = torch.load(checkpoint, map_location=device)
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
     return model
@@ -50,11 +52,13 @@ def main():
     parser.add_argument("--checkpoint", type=str, default="checkpoints/best.pth")
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--device", type=str, default=None)
-    parser.add_argument("--img_size", type=int, default=227)
+    parser.add_argument("--img_size", type=int, default=None)
     parser.add_argument("--topk", type=int, default=3)
     args = parser.parse_args()
 
-    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    device = require_device(args.device or "auto")
+    metadata = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    args.img_size = args.img_size or metadata.get("img_size", 227)
 
     names_path = os.path.join(os.path.dirname(args.checkpoint), "classes.txt")
     if not os.path.exists(names_path):

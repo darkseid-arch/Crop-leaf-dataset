@@ -14,6 +14,7 @@ import os
 import time
 
 import torch
+from gpu_runtime import Precision, floats, require_device
 import torch.nn as nn
 
 from models import MPFNet, count_parameters
@@ -34,6 +35,7 @@ def parse_args():
     parser.add_argument("--device", type=str, default=None)
     parser.add_argument("--num_workers", type=int, default=None)
     parser.add_argument("--resume", type=str, default=None, help="checkpoint path to resume")
+    parser.add_argument("--precision", choices=["fp32", "fp16", "bf16"], default="fp32")
     parser.add_argument("--split", action="store_true", help="data_root has train/val subdirs")
     return parser.parse_args()
 
@@ -63,6 +65,8 @@ def main():
     device = args.device or train_cfg.get("device", "auto")
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = require_device(device)
+    precision = Precision(device, args.precision)
     ckpt_dir = train_cfg.get("checkpoint_dir", "./checkpoints")
     log_dir = train_cfg.get("log_dir", "./logs")
 
@@ -105,11 +109,15 @@ def main():
         )
 
     start_epoch = 0
-    best_acc = 0.0
+    best_acc = -float("inf")
     if args.resume and os.path.exists(args.resume):
-        ckpt = torch.load(args.resume, map_location=device)
+        ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
+        if ckpt.get("classes") != class_names:raise ValueError("Resume class ordering differs")
         model.load_state_dict(ckpt["model_state_dict"])
         optimizer.load_state_dict(ckpt["optimizer_state_dict"])
+        precision.restore(ckpt)
+        if scheduler is not None and ckpt.get("scheduler_state") is not None:
+            scheduler.load_state_dict(ckpt["scheduler_state"])
         start_epoch = ckpt.get("epoch", 0) + 1
         best_acc = ckpt.get("best_acc", 0.0)
         logger.log(f"Resumed from {args.resume} (epoch {start_epoch})")
@@ -120,6 +128,7 @@ def main():
     )
 
     for epoch in range(start_epoch, epochs):
+        set_seed(cfg.get("seed", 42) + epoch)
         if scheduler is not None:
             scheduler.step()
         model.train()
@@ -133,10 +142,10 @@ def main():
             labels = labels.to(device, non_blocking=True)
 
             optimizer.zero_grad()
-            outputs = model(images)
-            loss = criterion(outputs, labels)
-            loss.backward()
-            optimizer.step()
+            with precision.autocast():
+                outputs = model(images)
+            loss = criterion(outputs.float(), labels)
+            precision.backward_step(loss, optimizer, model.parameters(), 5.)
 
             running_loss += loss.item() * images.size(0)
             _, preds = outputs.max(1)
@@ -180,14 +189,15 @@ def main():
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
             "best_acc": best_acc,
-            "classes": class_names,
+            "classes": class_names, "config": cfg, "img_size": img_size, "model_config": model_cfg,
+            "scheduler_state": scheduler.state_dict() if scheduler is not None else None, **precision.state(),
         }
         torch.save(ckpt, os.path.join(ckpt_dir, "last.pth"))
         if is_best:
             torch.save(ckpt, os.path.join(ckpt_dir, "best.pth"))
 
     # Final evaluation with the best checkpoint
-    model.load_state_dict(torch.load(os.path.join(ckpt_dir, "best.pth"), map_location=device)["model_state_dict"])
+    model.load_state_dict(torch.load(os.path.join(ckpt_dir, "best.pth"), map_location="cpu", weights_only=False)["model_state_dict"])
     model.eval()
     cm = ConfusionMatrix(num_classes)
     with torch.no_grad():
