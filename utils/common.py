@@ -40,6 +40,14 @@ class WarmupCosineScheduler:
         self.min_lr = min_lr
         self.epoch = 0
 
+    def state_dict(self):
+        return {"epoch": self.epoch, "base_lr": self.base_lr, "warmup_epochs": self.warmup_epochs,
+                "total_epochs": self.total_epochs, "min_lr": self.min_lr}
+
+    def load_state_dict(self, state):
+        for key in ("epoch", "base_lr", "warmup_epochs", "total_epochs", "min_lr"):
+            setattr(self, key, state[key])
+
     def step(self) -> None:
         if self.epoch < self.warmup_epochs:
             lr = self.base_lr * (self.epoch + 1) / max(1, self.warmup_epochs)
